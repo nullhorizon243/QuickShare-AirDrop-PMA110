@@ -4,7 +4,7 @@
 
 An unofficial tool for the Mainland China **OPPO Find X9 Ultra (`PMA110`)**. Under a KernelSU Root environment, it dynamically loads the stock Mosey components through temporary in-memory overlays and local configuration adjustments to enable **Google Quick Share ↔ Apple AirDrop** interoperability, without modifying physical system partitions.
 
-**v1.0 release.** This release is based on v1.0.7, which the author tested on a Mainland China `PMA110`. On-device testing covered the phone workflow, and earlier tests confirmed two-way small-file transfers with a Mac. The v1.0 APK was built on macOS using a real firmware image and passed signature verification. See the baseline below for the exact firmware and Google Play services versions.
+**v1.0.0 release (`versionCode = 14`).** Verified end-to-end on a Mainland China `PMA110`, including the full on-device activation workflow and two-way file transfers with a Mac (including 1 GB two-way transfer benchmarks; see below). The component extraction, build, and signing verification workflow has been tested end-to-end on macOS using a real official firmware image. See the baseline below for the exact firmware and Google Play services versions.
 
 **How to Obtain.** This repository provides source code and build scripts only. Extract the stock vendor components from a matching official OTA yourself and [build locally](#4-building-from-source). The built APK and `vendor/*.tar` contain proprietary Google/OPPO components; the MIT license covers only the original code in this repository. Do **not** upload built APKs, `vendor/*.tar`, firmware images, or signing keys to public repositories or GitHub Releases.
 
@@ -15,7 +15,7 @@ An unofficial tool for the Mainland China **OPPO Find X9 Ultra (`PMA110`)**. Und
 ## Quick Start
 
 1. Check the [baseline environment](#1-baseline-environment--compatibility). Your phone needs KernelSU Root, and its primary user must be able to open Google Quick Share.
-2. Download the [matching Indonesian OTA](#2-extract-and-verify-stock-components), export `system_ext.img` on your computer, and follow the [build steps](#4-building-from-source) to extract the five components and build the APK.
+2. Download the [matching Indonesian `CPH2841` OTA](#2-extract-and-verify-stock-components) (the global Find X9 Ultra sibling that includes the stock Mosey components), export `system_ext.img` on your computer, and follow the [build steps](#4-building-from-source) to extract the five components and build the APK.
 3. Follow [on-device usage](#5-on-device-usage) to install the APK, grant Root, and tap **Load**. If prompted, perform a soft reboot, tap **Load** again, and use **Status** to confirm activation.
 
 ## 1. Baseline Environment & Compatibility
@@ -46,14 +46,14 @@ The author's baseline uses Coogle to lift Mainland China GMS restrictions. Wheth
 
 ### 4. Transfer Speed Measurements
 
-The author recorded one run in each direction between a Mainland China PMA110 and a Mac. The CSVs contain one sample per second. The directions are relative to the Mac. Android → Mac uses its receive rate (`RX_MB/s`) and Mac → Android uses its transmit rate (`TX_MB/s`). The active-window mean covers the continuous interval with a rate of at least **1 MB/s** in the measured direction. The peak is the highest one-second sample.
+The author recorded one run in each direction with a 1 GB test file between a Mainland China PMA110 and a Mac. The CSVs contain one sample per second. The directions are relative to the Mac. Android → Mac uses its receive rate (`RX_MB/s`) and Mac → Android uses its transmit rate (`TX_MB/s`). The active-window mean covers the continuous interval with a rate of at least **1 MB/s** in the measured direction. The peak is the highest one-second sample.
 
 | Direction | Active samples | Active-window mean | One-second peak |
 | :--- | ---: | ---: | ---: |
 | Android → Mac | 107 | 10.70 MB/s | 11.79 MB/s |
 | Mac → Android | 334 | 3.42 MB/s | 3.76 MB/s |
 
-The CSVs record RX and TX rates. File sizes and transfer completion events were unavailable, so end-to-end file throughput could not be calculated. In each sanitized CSV, the first sample is set to second 0. [Android → Mac CSV](docs/benchmarks/android-to-mac.csv) · [Mac → Android CSV](docs/benchmarks/mac-to-android.csv)
+The CSVs record RX and TX rates only. Because the logs themselves do not record file sizes or transfer completion events, end-to-end file throughput is not calculated from the CSVs. In each sanitized CSV, the first sample is set to second 0. [Android → Mac CSV](docs/benchmarks/android-to-mac.csv) · [Mac → Android CSV](docs/benchmarks/mac-to-android.csv)
 
 ---
 
@@ -102,7 +102,7 @@ The CSVs record RX and TX rates. File sizes and transfer completion events were 
 │   ├── build-native.sh       # Builds the 3 ARM64 native binaries (Android NDK or Zig)
 │   ├── build-apk.sh          # Verifies vendor archive whitelist & hashes, compiles and signs the APK
 │   └── verify-manifest.json  # Verified CPH2841 stock component image paths and SHA-256 digests
-└── vendor/                   # User-extracted proprietary component output (ignored by .gitignore)
+└── vendor/                   # Placeholder only; extracted proprietary components are ignored by .gitignore
 ```
 
 ---
@@ -169,7 +169,7 @@ During packaging, the script verifies that the shim inside `daemon.tar` matches 
 
 **Signing Keys & In-Place Upgrades**:
 - The first build generates a local random signing keystore under `build/` (`build/signing.p12` and `build/signing.pass`, ignored by `.gitignore`). Separate build directories generate different certificates and **cannot upgrade over each other** unless you uninstall first or reuse the same `build/signing.p12` + `build/signing.pass`.
-- v1.0 has internal version code **14**. To upgrade in place from the v1.0.7 test build (version code 13), build v1.0 with the same signing key. The app selects its asset directory by the SHA-256 fingerprint of its bundled files and restores missing or damaged assets from the current APK.
+- `v1.0.0` has APK `versionCode` **14**. For future in-place upgrades, rebuild using the same `build/signing.p12` and `build/signing.pass`. The app selects its asset directory by the SHA-256 fingerprint of its bundled files and restores missing or damaged assets from the current APK.
 
 ---
 

@@ -4,7 +4,7 @@
 
 这是面向国行 **OPPO Find X9 Ultra（`PMA110`）** 的非官方工具。在 KernelSU Root 环境下，通过临时挂载与配置变更加载 Mosey 组件，让 Google Quick Share 与 Apple AirDrop 互通。物理系统分区保留原样。
 
-**v1.0 正式版。** 基于作者在国行 PMA110 上验证过的 v1.0.7，已确认手机端流程可用，并有与 Mac 双向互传小文件的实测记录。v1.0 安装包已在 macOS 上从实际固件镜像构建并通过签名校验。具体机型、固件和 Google Play 服务版本见下方基准环境。
+**v1.0.0 正式版（`versionCode = 14`）。** 已在国行 `PMA110` 上实测通过手机端完整加载流程，并完成与 Mac 的双向文件互传（含 1 GB 文件双向测速，见下方基准数据）。本仓库的组件提取、编译打包与签名校验流程均已在 macOS 上使用真实官方固件镜像完整跑通。具体机型、固件和 Google Play 服务版本见下方基准环境。
 
 **获取方式。** 本仓库提供项目源码和构建工具。请自行从匹配的 OTA 提取原厂组件并[本地构建](#四从源码本地构建)。构建出的 APK 和 `vendor/*.tar` 含 Google 或 OPPO 原厂组件，MIT 许可仅覆盖本项目原创代码。请勿把这些产物、固件镜像或签名密钥上传到公开仓库或 Releases。
 
@@ -15,7 +15,7 @@
 ## 快速开始
 
 1. 核对[基准环境](#一基准环境与兼容性)。手机需要 KernelSU Root，且主用户能正常打开 Google Quick Share。
-2. 下载[指定的印尼区 OTA](#2-提取并校验原厂组件)，在电脑上导出 `system_ext.img`，按[构建步骤](#四从源码本地构建)提取五个组件并生成 APK。
+2. 下载[指定的印尼区 `CPH2841` OTA](#2-提取并校验原厂组件)（Find X9 Ultra 海外版，含国行精简的原厂 Mosey 组件），在电脑上导出 `system_ext.img`，按[构建步骤](#四从源码本地构建)提取五个组件并生成 APK。
 3. 按[手机端使用方法](#五手机端使用方法)安装、授予 Root 并点「加载」。如果提示软重启，执行后再点一次「加载」，然后用「查看状态」确认结果。
 
 ## 一、基准环境与兼容性
@@ -46,14 +46,14 @@
 
 ### 4. 双向传输测速
 
-作者在国行 PMA110 与 Mac 之间各记录了一次测速。CSV 每秒采样一次。收发方向以 Mac 为参照，Android → Mac 使用 Mac 接收速率 `RX_MB/s`，Mac → Android 使用 Mac 发送速率 `TX_MB/s`。均值取主要方向速率达到 **1 MB/s** 的连续传输区间，峰值取最高单秒采样。
+作者在国行 PMA110 与 Mac 之间使用 1 GB 文件各记录了一次双向测速。CSV 每秒采样一次。收发方向以 Mac 为参照，Android → Mac 使用 Mac 接收速率 `RX_MB/s`，Mac → Android 使用 Mac 发送速率 `TX_MB/s`。均值取主要方向速率达到 **1 MB/s** 的连续传输区间，峰值取最高单秒采样。
 
 | 方向 | 活跃区间样本数 | 活跃区间均值 | 单秒采样峰值 |
 | :--- | ---: | ---: | ---: |
 | Android → Mac | 107 | 10.70 MB/s | 11.79 MB/s |
 | Mac → Android | 334 | 3.42 MB/s | 3.76 MB/s |
 
-CSV 记录的是收发速率。日志未记录文件大小或传输完成事件，无法据此计算文件端到端速率。脱敏数据将每次记录的第一笔采样设为第 0 秒。 [Android → Mac CSV](docs/benchmarks/android-to-mac.csv) · [Mac → Android CSV](docs/benchmarks/mac-to-android.csv)
+CSV 仅记录每秒收发速率，日志本身未记录文件大小或传输完成事件，无法据此计算文件端到端速率。脱敏数据将每次记录的第一笔采样设为第 0 秒。 [Android → Mac CSV](docs/benchmarks/android-to-mac.csv) · [Mac → Android CSV](docs/benchmarks/mac-to-android.csv)
 
 ---
 
@@ -102,7 +102,7 @@ CSV 记录的是收发速率。日志未记录文件大小或传输完成事件�
 │   ├── build-native.sh      # 编译 3 个原生 arm64 二进制（支持 Android NDK 或 Zig）
 │   ├── build-apk.sh         # 校验 vendor 归档白名单与哈希，编译并签名手机端 APK
 │   └── verify-manifest.json # 已验证 CPH2841 原厂组件镜像内路径与 SHA-256 清单
-└── vendor/                  # 用户自行提取并生成的闭源组件目录（已被 .gitignore 忽略）
+└── vendor/                  # 仅保留占位说明，用户提取生成的闭源组件已被 .gitignore 忽略
 ```
 
 ---
@@ -139,7 +139,7 @@ ZIG=/path/to/zig ZLIB_DIR=/path/to/zlib-src BIONIC_LIB_DIR=/path/to/bionic-libs 
 payload-dumper-go -p system_ext -o /path/to/extracted-ota /path/to/official-ota.zip
 ```
 
-已核验镜像的内部版本号为 `1792250571287`，`system_ext.img` 的 SHA-256 为 `5fad6016df612752ebe2785c053f5838f412ac9c855b0f2aa22c26ccf527dc63`。同名 OTA 可能有不同地区的包，组件是否匹配以接下来的五项 SHA-256 校验为准。
+已核验镜像的构建增量编号（build increment）为 `1792250571287`，`system_ext.img` 的 SHA-256 为 `5fad6016df612752ebe2785c053f5838f412ac9c855b0f2aa22c26ccf527dc63`。同名 OTA 可能有不同地区的包，组件是否匹配以接下来的五项 SHA-256 校验为准。
 
 完成原生编译后，运行 `tools/extract_vendor.py`。它会按 [组件清单](tools/verify-manifest.json) 核对路径和 SHA-256，再将通过校验的组件与本地保活库打包到 `vendor/`。遇到哈希不匹配时先核对 OTA 来源。需要预览 OTA 内目录时，可用 `python3 tools/inspect_ota.py --zip /path/to/official-ota.zip system_ext` 扫描。
 
@@ -169,7 +169,7 @@ ANDROID_JAR=/path/to/android-sdk/platforms/android-35/android.jar \
 
 **关于签名密钥与覆盖升级**：
 - 首次构建会在 `build/` 下自动生成本地随机签名密钥（`build/signing.p12` 与 `build/signing.pass`，已被 `.gitignore` 忽略），不同构建目录生成的密钥证书不同，**不能跨密钥直接覆盖安装**（需先卸载旧包或保留并复用同一套 `build/signing.p12` + `build/signing.pass`）。
-- v1.0 的内部版本号为 **14**。从内部版本号为 13 的 v1.0.7 测试包升级时，使用原签名密钥重新构建即可保留覆盖安装条件。APK 会按内嵌资源的 SHA-256 指纹选用解包目录。资源缺失或损坏时，会从当前 APK 重建。
+- 当前 `v1.0.0` 的 APK `versionCode` 为 **14**。后续版本如需覆盖安装，复用同一套 `build/signing.p12` 与 `build/signing.pass` 重新构建即可。APK 会按内嵌资源的 SHA-256 指纹选用解包目录，资源缺失或损坏时会从当前 APK 自动重建。
 
 ---
 
